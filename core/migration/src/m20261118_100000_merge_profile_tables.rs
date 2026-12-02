@@ -25,23 +25,30 @@ impl MigrationTrait for Migration {
         let db = manager.get_connection();
 
         db.execute_unprepared(
-            "INSERT INTO user_profile (identifier, first_name, last_name, email, profile_picture, created_at, updated_at)
-             SELECT
-                 wp.identifier,
-                 COALESCE(wp.first_name, ''),
-                 COALESCE(wp.last_name, ''),
-                 COALESCE(up.master_email, ''),
-                 wp.profile_picture,
-                 wp.created_at,
-                 wp.updated_at
-             FROM workspace_profiles wp
-             LEFT JOIN user_preferences up ON 1=1
-             WHERE wp.deleted_at IS NULL
-             ORDER BY wp.updated_at DESC
-             LIMIT 1",
+            "INSERT INTO user_profile (
+                identifier,
+                first_name,
+                last_name,
+                email,
+                profile_picture,
+                created_at,
+                updated_at
+            )
+            SELECT
+                wp.identifier::uuid,
+                COALESCE(wp.first_name, ''),
+                COALESCE(wp.last_name, ''),
+                COALESCE(up.master_email, ''),
+                wp.profile_picture,
+                wp.created_at,
+                wp.updated_at
+            FROM workspace_profiles wp
+            LEFT JOIN user_preferences up ON 1=1
+            WHERE wp.deleted_at IS NULL
+            ORDER BY wp.updated_at DESC
+            LIMIT 1",
         )
-        .await
-        .ok();
+        .await?;
 
         manager
             .drop_table(Table::drop().table("workspace_profiles").if_exists().to_owned())

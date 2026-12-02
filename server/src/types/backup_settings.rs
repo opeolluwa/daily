@@ -34,29 +34,30 @@ impl TryFrom<SyncBackupSettingsInput> for entities::backup_settings::Model {
             }
         };
 
-        let last_sync = val
-            .lastSync
-            .as_deref()
-            .map(|s| {
-                s.parse()
-                    .map_err(|e| async_graphql::Error::new(format!("invalid last_sync: {e}")))
-            })
-            .transpose()?;
+        // let last_sync = val
+        //     .lastSync
+        //     .as_deref()
+        //     .map(|s| {
+        //         s.parse()
+        //             .map_err(|e| async_graphql::Error::new(format!("invalid last_sync: {e}")))
+        //     })
+        //     .transpose()?;
 
-        Ok(entities::backup_settings::Model {
-            identifier: val.identifier,
-            user_identifier: val.userIdentifier,
-            server_url: val.serverUrl,
-            last_sync,
-            backup_mode,
-            created_at: val
-                .createdAt
-                .parse()
-                .map_err(|e| async_graphql::Error::new(format!("invalid created_at: {e}")))?,
-            updated_at: val
-                .updatedAt
-                .parse()
-                .map_err(|e| async_graphql::Error::new(format!("invalid updated_at: {e}")))?,
-        })
+        // Ok(entities::backup_settings::Model {
+        //     identifier: val.identifier,
+        //     user_identifier: val.userIdentifier,
+        //     server_url: val.serverUrl,
+        //     last_sync,
+        //     backup_mode,
+        //     created_at: val
+        //         .createdAt
+        //         .parse()
+        //         .map_err(|e| async_graphql::Error::new(format!("invalid created_at: {e}")))?,
+        //     updated_at: val
+        //         .updatedAt
+        //         .parse()
+        //         .map_err(|e| async_graphql::Error::new(format!("invalid updated_at: {e}")))?,
+        // })
+        todo!()
     }
 }

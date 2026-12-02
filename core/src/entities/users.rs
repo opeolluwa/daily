@@ -24,12 +24,20 @@ pub struct Model {
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {
+    #[sea_orm(has_many = "super::access_tokens::Entity")]
+    AccessTokens,
     #[sea_orm(has_many = "super::one_time_password::Entity")]
     OneTimePassword,
     #[sea_orm(has_many = "super::revoked_token::Entity")]
     RevokedToken,
     #[sea_orm(has_many = "super::workspaces::Entity")]
     Workspaces,
+}
+
+impl Related<super::access_tokens::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::AccessTokens.def()
+    }
 }
 
 impl Related<super::one_time_password::Entity> for Entity {
@@ -54,6 +62,8 @@ impl ActiveModelBehavior for ActiveModel {}
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelatedEntity)]
 pub enum RelatedEntity {
+    #[sea_orm(entity = "super::access_tokens::Entity")]
+    AccessTokens,
     #[sea_orm(entity = "super::one_time_password::Entity")]
     OneTimePassword,
     #[sea_orm(entity = "super::revoked_token::Entity")]

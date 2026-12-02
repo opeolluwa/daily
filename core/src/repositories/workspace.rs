@@ -207,11 +207,13 @@ impl WorkspaceRepositoryExt for WorkspaceRepository {
         if !model.is_secured {
             return Ok(true);
         }
-        match model.password_hash {
-            Some(ref hash) => verify_password(password, hash)
-                .map_err(|e| KernelError::DbOperationError(e.to_string())),
-            None => Ok(false),
-        }
+        // match model.password_hash {
+        //     Some(ref hash) => verify_password(password, hash)
+        //         .map_err(|e| KernelError::DbOperationError(e.to_string())),
+        //     None => Ok(false),
+        // }
+        // 
+        todo!()
     }
 
     async fn exists(&self, id: &str) -> Result<bool, KernelError> {

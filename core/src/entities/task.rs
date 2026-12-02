@@ -30,14 +30,6 @@ pub struct Model {
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {
     #[sea_orm(
-        belongs_to = "super::workspaces::Entity",
-        from = "Column::WorkspaceIdentifier",
-        to = "super::workspaces::Column::Identifier",
-        on_update = "NoAction",
-        on_delete = "Cascade"
-    )]
-    Workspaces,
-    #[sea_orm(
         belongs_to = "super::task_category::Entity",
         from = "Column::CategoryIdentifier",
         to = "super::task_category::Column::Identifier",
@@ -45,12 +37,16 @@ pub enum Relation {
         on_delete = "SetNull"
     )]
     TaskCategory,
-}
-
-impl Related<super::workspaces::Entity> for Entity {
-    fn to() -> RelationDef {
-        Relation::Workspaces.def()
-    }
+    #[sea_orm(has_many = "super::task_subtask::Entity")]
+    TaskSubtask,
+    #[sea_orm(
+        belongs_to = "super::workspaces::Entity",
+        from = "Column::WorkspaceIdentifier",
+        to = "super::workspaces::Column::Identifier",
+        on_update = "NoAction",
+        on_delete = "Cascade"
+    )]
+    Workspaces,
 }
 
 impl Related<super::task_category::Entity> for Entity {
@@ -59,12 +55,26 @@ impl Related<super::task_category::Entity> for Entity {
     }
 }
 
+impl Related<super::task_subtask::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::TaskSubtask.def()
+    }
+}
+
+impl Related<super::workspaces::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Workspaces.def()
+    }
+}
+
 impl ActiveModelBehavior for ActiveModel {}
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelatedEntity)]
 pub enum RelatedEntity {
-    #[sea_orm(entity = "super::workspaces::Entity")]
-    Workspaces,
     #[sea_orm(entity = "super::task_category::Entity")]
     TaskCategory,
+    #[sea_orm(entity = "super::task_subtask::Entity")]
+    TaskSubtask,
+    #[sea_orm(entity = "super::workspaces::Entity")]
+    Workspaces,
 }
