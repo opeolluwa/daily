@@ -46,3 +46,5 @@ console/src-tauri/almonds-pg
 console/src-tauri/daily-db
 console/src-tauri/almonds-new-pg
 core/almonds-dev.db
+console/src-tauri/store.db
+console/src-tauri/core.copy.db

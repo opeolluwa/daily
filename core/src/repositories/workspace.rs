@@ -6,7 +6,6 @@ use sea_orm::prelude::Expr;
 use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter,
 };
-use wasm_bindgen::prelude::*;
 
 use crate::types::EntitySyncResult;
 use crate::{
@@ -16,10 +15,9 @@ use crate::{
     },
     entities::workspaces,
     error::KernelError,
-    utils::{extract_req_meta, js_err, mock_connection, to_js},
+    utils::extract_req_meta,
 };
 
-#[wasm_bindgen]
 #[derive(Debug, Clone)]
 pub struct WorkspaceRepository {
     conn: Arc<DatabaseConnection>,
@@ -207,13 +205,11 @@ impl WorkspaceRepositoryExt for WorkspaceRepository {
         if !model.is_secured {
             return Ok(true);
         }
-        // match model.password_hash {
-        //     Some(ref hash) => verify_password(password, hash)
-        //         .map_err(|e| KernelError::DbOperationError(e.to_string())),
-        //     None => Ok(false),
-        // }
-        // 
-        todo!()
+        match model.password_hash {
+            Some(ref hash) => verify_password(password, hash)
+                .map_err(|e| KernelError::DbOperationError(e.to_string())),
+            None => Ok(false),
+        }
     }
 
     async fn exists(&self, id: &str) -> Result<bool, KernelError> {
@@ -269,76 +265,5 @@ impl WorkspaceRepositoryExt for WorkspaceRepository {
             sync_results.extend(chunk_results);
         }
         Ok(sync_results)
-    }
-}
-#[wasm_bindgen]
-impl WorkspaceRepository {
-    #[wasm_bindgen(constructor)]
-    pub fn new_wasm() -> Self {
-        Self::new(mock_connection())
-    }
-
-    #[wasm_bindgen(js_name = "create_workspace")]
-    pub async fn create_workspace_js(&self, payload: JsValue) -> Result<JsValue, JsValue> {
-        let payload: CreateWorkspace = serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let model = <Self as WorkspaceRepositoryExt>::create_workspace(self, payload).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "get_workspace_by_id")]
-    pub async fn get_workspace_by_id_js(&self, identifier: &str) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let model = <Self as WorkspaceRepositoryExt>::get_workspace_by_id(self, &id).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "list_workspaces")]
-    pub async fn list_workspaces_js(&self) -> Result<JsValue, JsValue> {
-        let models = <Self as WorkspaceRepositoryExt>::list_workspaces(self).await?;
-        to_js(&models)
-    }
-
-    #[wasm_bindgen(js_name = "delete_workspace")]
-    pub async fn delete_workspace_js(
-        &self,
-        identifier: &str,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        <Self as WorkspaceRepositoryExt>::delete_workspace(self, &id, &meta).await?;
-        Ok(JsValue::UNDEFINED)
-    }
-
-    #[wasm_bindgen(js_name = "update_workspace")]
-    pub async fn update_workspace_js(
-        &self,
-        identifier: &str,
-        payload: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let payload: UpdateWorkspace = serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let model = <Self as WorkspaceRepositoryExt>::update_workspace(self, &id, payload).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "verify_workspace_password")]
-    pub async fn verify_workspace_password_js(
-        &self,
-        identifier: &str,
-        password: &str,
-    ) -> Result<bool, JsValue> {
-        let id = identifier.to_string();
-        <Self as WorkspaceRepositoryExt>::verify_workspace_password(self, &id, password)
-            .await
-            .map_err(JsValue::from)
-    }
-
-    #[wasm_bindgen(js_name = "exists")]
-    pub async fn exists_js(&self, identifier: &str) -> Result<bool, JsValue> {
-        let id = identifier.to_string();
-        <Self as WorkspaceRepositoryExt>::exists(self, &id)
-            .await
-            .map_err(JsValue::from)
     }
 }

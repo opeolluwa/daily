@@ -6,15 +6,13 @@ use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait,
     IntoActiveModel, QueryFilter,
 };
-use wasm_bindgen::prelude::*;
 
 use crate::adapters::meta::RequestMeta;
 use crate::adapters::task_category::{CreateTaskCategory, UpdateTaskCategory};
 use crate::entities::task_category;
 use crate::error::KernelError;
-use crate::utils::{extract_req_meta, js_err, mock_connection, to_js};
+use crate::utils::extract_req_meta;
 
-#[wasm_bindgen]
 #[derive(Debug, Clone)]
 pub struct TaskCategoryRepository {
     conn: Arc<DatabaseConnection>,
@@ -167,75 +165,5 @@ impl TaskCategoryRepositoryExt for TaskCategoryRepository {
             .map_err(|err| KernelError::DbOperationError(err.to_string()))?;
 
         Ok(())
-    }
-}
-
-#[wasm_bindgen]
-impl TaskCategoryRepository {
-    #[wasm_bindgen(constructor)]
-    pub fn new_wasm() -> Self {
-        Self::new(mock_connection())
-    }
-
-    #[wasm_bindgen(js_name = "create")]
-    pub async fn create_js(
-        &self,
-        payload: JsValue,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let payload: CreateTaskCategory =
-            serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model =
-            <Self as TaskCategoryRepositoryExt>::create(self, &payload, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "find_all")]
-    pub async fn find_all_js(&self, meta: JsValue) -> Result<JsValue, JsValue> {
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let models = <Self as TaskCategoryRepositoryExt>::find_all(self, &meta).await?;
-        to_js(&models)
-    }
-
-    #[wasm_bindgen(js_name = "find_by_id")]
-    pub async fn find_by_id_js(
-        &self,
-        identifier: &str,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model =
-            <Self as TaskCategoryRepositoryExt>::find_by_id(self, &id, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "update")]
-    pub async fn update_js(
-        &self,
-        identifier: &str,
-        payload: JsValue,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let payload: UpdateTaskCategory =
-            serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model =
-            <Self as TaskCategoryRepositoryExt>::update(self, &id, &payload, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "delete")]
-    pub async fn delete_js(
-        &self,
-        identifier: &str,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        <Self as TaskCategoryRepositoryExt>::delete(self, &id, &meta).await?;
-        Ok(JsValue::UNDEFINED)
     }
 }

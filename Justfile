@@ -13,6 +13,14 @@ alias b := build
 alias cfg := configure
 alias test-tauri := test-console-tauri
 
+install-dependencies:
+    cargo install cargo-watch
+    cargo install cargo-sort
+    cargo install cargo-group-imports
+    cargo install sea-orm-cli@^2.0.0-rc
+    cargo install seaography-cli@^2.0.0-rc
+
+    
 configure:
     just install-dependencies
     just install-frontend-dependencies
@@ -246,23 +254,10 @@ clean-server:
 
 # --- Dependencies ---
 
-install-dependencies:
-    cargo install cargo-watch
-    cargo install cargo-sort
-    cargo install cargo-group-imports
-    cargo install sea-orm-cli@^2.0.0-rc
-    cargo install seaography-cli@^2.0.0-rc
 
-# --- Release ---
 
-release-patch:
-    ./scripts/release.sh patch
 
-release-minor:
-    ./scripts/release.sh minor
 
-release-major:
-    ./scripts/release.sh major
 
 sort-env:
     node scripts/sort-env.mjs

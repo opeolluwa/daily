@@ -10,7 +10,7 @@ members = ["migration"]
 ulid = "3.0.0"
 
 [lib]
-crate-type = ["cdylib", "lib"]
+crate-type = ["lib"]
 
 [features]
 pdf = ["dep:ironpress"]
@@ -30,9 +30,6 @@ secrecy = { version = "0.10", optional = true }
 tokio = { version = "1.53.1", features = ["fs"] }
 url = { version = "2.5", optional = true }
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-getrandom = { version = "0.2", features = ["js"] }
-
 [dependencies]
 aes-gcm = { version = "0.11.1", optional = true }
 argon2 = "0.5"
@@ -50,22 +47,18 @@ rand_core = { version = "0.6", features = ["getrandom"] }
 sanitizer = { version = "1.0.0", features = ["derive"] }
 sea-orm = { version = "2.0.0-rc.37", features = [
     "macros",
-    "mock",
     "debug-print",
     "with-uuid",
     "with-chrono",
     "seaography",
 ] }
 serde = { version = "1.0.228", features = ["derive"] }
-serde-wasm-bindgen = "0.6"
 serde_json = "1.0.149"
 thiserror = "2.0.18"
 tokio = { version = "1.53.1", features = ["io-util", "macros", "rt"] }
 ts-rs = { version = "12.0.1", features = ["uuid-impl", "chrono-impl", "serde-json-impl", "format"] }
-uuid = { version = "1.21.0", features = ["v4", "js"] }
+uuid = { version = "1.21.0", features = ["v4"] }
 validator = { version = "0.20.0", features = ["derive"] }
-wasm-bindgen = "0.2.127"
-wasm-bindgen-futures = "0.4"
 ulid = { workspace = true, features = ["serde"] }
 
 [dependencies.seaography]

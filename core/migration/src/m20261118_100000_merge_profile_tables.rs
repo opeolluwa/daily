@@ -1,3 +1,4 @@
+use sea_orm::DatabaseBackend;
 use sea_orm_migration::{prelude::*, schema::*};
 
 #[derive(DeriveMigrationName)]
@@ -23,9 +24,17 @@ impl MigrationTrait for Migration {
             .await?;
 
         let db = manager.get_connection();
-
-        db.execute_unprepared(
-            "INSERT INTO user_profile (
+        let backend = manager.get_database_backend();
+        
+        let identifier_expression = match backend {
+            DatabaseBackend::Postgres => "wp.identifier::uuid",
+            DatabaseBackend::Sqlite => "wp.identifier",
+            _ => return Err(DbErr::Migration("Unsupported database backend".into())),
+        };
+        
+        let sql = format!(
+            r#"
+            INSERT INTO user_profile (
                 identifier,
                 first_name,
                 last_name,
@@ -35,7 +44,7 @@ impl MigrationTrait for Migration {
                 updated_at
             )
             SELECT
-                wp.identifier::uuid,
+                {identifier_expression},
                 COALESCE(wp.first_name, ''),
                 COALESCE(wp.last_name, ''),
                 COALESCE(up.master_email, ''),
@@ -46,10 +55,11 @@ impl MigrationTrait for Migration {
             LEFT JOIN user_preferences up ON 1=1
             WHERE wp.deleted_at IS NULL
             ORDER BY wp.updated_at DESC
-            LIMIT 1",
-        )
-        .await?;
-
+            LIMIT 1
+            "#
+        );
+        
+        db.execute_unprepared(&sql).await?;
         manager
             .drop_table(Table::drop().table("workspace_profiles").if_exists().to_owned())
             .await?;
