@@ -9,13 +9,12 @@ use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait,
     IntoActiveModel, QueryFilter,
 };
-use wasm_bindgen::prelude::*;
+use ulid::Ulid;
 
 use crate::adapters::meta::RequestMeta;
 use crate::entities::sea_orm_active_enums::{ItemType, Priority, TaskStatus};
 use crate::types::EntitySyncResult;
-use crate::utils::{extract_req_meta, js_err, mock_connection, to_js};
-use crate::id::new_id;
+use crate::utils::extract_req_meta;
 use crate::{
     adapters::{
         recycle_bin::CreateRecycleBinEntry,
@@ -31,7 +30,6 @@ use crate::{
     },
 };
 
-#[wasm_bindgen]
 #[derive(Debug, Clone)]
 pub struct TaskRepository {
     conn: Arc<DatabaseConnection>,
@@ -196,9 +194,6 @@ impl TaskRepositoryExt for TaskRepository {
         if let Some(status) = &payload.status {
             let status = TaskStatus::from_str(status)?;
             active_model.status = Set(status);
-        }
-        if let Some(category_identifier) = &payload.category_identifier {
-            active_model.category_identifier = Set(category_identifier.clone());
         }
 
         active_model
@@ -501,178 +496,17 @@ impl DuplicateRecord for TaskRepository {
 
         let mut new_record = record.into_active_model();
 
-        let new_identifier = new_id();
-        new_record.identifier = Set(new_identifier.clone());
+
+        new_record.identifier = Set(Ulid::generate().to_string());
         new_record.workspace_identifier = Set(Some(target_workspace_identifier.to_string()));
         new_record.created_at = Set(Utc::now().fixed_offset());
         new_record.updated_at = Set(Utc::now().fixed_offset());
 
-        new_record
+        let record = new_record
             .insert(self.conn.as_ref())
             .await
             .map_err(|err| KernelError::DbOperationError(err.to_string()))?;
 
-        Ok(new_identifier)
-    }
-}
-
-#[wasm_bindgen]
-impl TaskRepository {
-    #[wasm_bindgen(constructor)]
-    pub fn new_wasm() -> Self {
-        Self::new(mock_connection())
-    }
-
-    #[wasm_bindgen(js_name = "create_task")]
-    pub async fn create_task_js(
-        &self,
-        payload: JsValue,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let payload: CreateTask = serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model = <Self as TaskRepositoryExt>::create_task(self, &payload, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "find_by_id")]
-    pub async fn find_by_id_js(&self, identifier: &str, meta: JsValue) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model = <Self as TaskRepositoryExt>::find_by_id(self, &id, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "find_all")]
-    pub async fn find_all_js(&self, meta: JsValue) -> Result<JsValue, JsValue> {
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let models = <Self as TaskRepositoryExt>::find_all(self, &meta).await?;
-        to_js(&models)
-    }
-
-    #[wasm_bindgen(js_name = "update")]
-    pub async fn update_js(
-        &self,
-        identifier: &str,
-        payload: JsValue,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let payload: UpdateTask = serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model = <Self as TaskRepositoryExt>::update(self, &id, &payload, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "delete")]
-    pub async fn delete_js(&self, identifier: &str, meta: JsValue) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        <Self as TaskRepositoryExt>::delete(self, &id, &meta).await?;
-        Ok(JsValue::UNDEFINED)
-    }
-
-    #[wasm_bindgen(js_name = "change_priority")]
-    pub async fn change_priority_js(
-        &self,
-        identifier: &str,
-        priority: JsValue,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let priority: Priority = serde_wasm_bindgen::from_value(priority).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model =
-            <Self as TaskRepositoryExt>::change_priority(self, &id, &priority, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "update_due_date")]
-    pub async fn update_due_date_js(
-        &self,
-        identifier: &str,
-        due_date: JsValue,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let due_date: Option<Date> = serde_wasm_bindgen::from_value(due_date).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model =
-            <Self as TaskRepositoryExt>::update_due_date(self, &id, due_date, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "mark_done")]
-    pub async fn mark_done_js(
-        &self,
-        identifier: &str,
-        done: bool,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model = <Self as TaskRepositoryExt>::mark_done(self, &id, done, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "transfer_record")]
-    pub async fn transfer_record_js(
-        &self,
-        record_identifier: &str,
-        previous_workspace_identifier: &str,
-        target_workspace_identifier: &str,
-    ) -> Result<JsValue, JsValue> {
-        let record_identifier = record_identifier.to_string();
-        let previous_workspace_identifier =
-            previous_workspace_identifier.to_string();
-        let target_workspace_identifier =
-            target_workspace_identifier.to_string();
-        <Self as TransferRecord>::transfer_record(
-            self,
-            &record_identifier,
-            &previous_workspace_identifier,
-            &target_workspace_identifier,
-        )
-        .await?;
-        Ok(JsValue::UNDEFINED)
-    }
-
-    #[wasm_bindgen(js_name = "duplicate_record")]
-    pub async fn duplicate_record_js(
-        &self,
-        record_identifier: &str,
-        previous_workspace_identifier: &str,
-        target_workspace_identifier: &str,
-    ) -> Result<JsValue, JsValue> {
-        let record_identifier = record_identifier.to_string();
-        let previous_workspace_identifier =
-            previous_workspace_identifier.to_string();
-        let target_workspace_identifier =
-            target_workspace_identifier.to_string();
-        <Self as DuplicateRecord>::duplicate_record(
-            self,
-            &record_identifier,
-            &previous_workspace_identifier,
-            &target_workspace_identifier,
-        )
-        .await?;
-        Ok(JsValue::UNDEFINED)
-    }
-
-    #[wasm_bindgen(js_name = "record_exists_in_workspace")]
-    pub async fn record_exists_in_workspace_js(
-        &self,
-        record_identifier: &str,
-        workspace_identifier: &str,
-    ) -> Result<bool, JsValue> {
-        let record_identifier = record_identifier.to_string();
-        let workspace_identifier = workspace_identifier.to_string();
-        <Self as RecordExistInWorkspace>::record_exists_in_workspace(
-            self,
-            &record_identifier,
-            &workspace_identifier,
-        )
-        .await
-        .map_err(JsValue::from)
+        Ok(record.identifier)
     }
 }

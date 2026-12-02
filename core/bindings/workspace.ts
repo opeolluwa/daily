@@ -3,7 +3,7 @@
 export type CreateWorkspace = {
   /**
    * Pre-existing identifier to reuse (e.g. a workspace joined through an
-   * invitation). When omitted a new UUID is generated.
+   * invitation). When omitted a new ULID is generated.
    */
   identifier?: string;
   name: string;

@@ -5,9 +5,9 @@ use argon2::{
 use chrono::Utc;
 use sea_orm::ActiveValue::Set;
 use serde::{Deserialize, Serialize};
+use ulid::Ulid;
 
 use crate::entities::{self, workspaces::ActiveModel};
-use crate::id::new_id;
 
 pub fn hash_password(password: &str) -> Result<String, argon2::password_hash::Error> {
     let salt = SaltString::generate(&mut OsRng);
@@ -30,7 +30,7 @@ pub fn verify_password(password: &str, hash: &str) -> Result<bool, argon2::passw
 #[ts(export, export_to = "workspace.ts")]
 pub struct CreateWorkspace {
     /// Pre-existing identifier to reuse (e.g. a workspace joined through an
-    /// invitation). When omitted a new UUID is generated.
+    /// invitation). When omitted a new ULID is generated.
     #[serde(default)]
     #[ts(optional)]
     pub identifier: Option<String>,
@@ -41,7 +41,7 @@ pub struct CreateWorkspace {
 impl From<CreateWorkspace> for entities::workspaces::ActiveModel {
     fn from(val: CreateWorkspace) -> Self {
         ActiveModel {
-            identifier: Set(val.identifier.unwrap_or_else(new_id)),
+            identifier: Set(val.identifier.unwrap_or_else(|| Ulid::generate().to_string())),
             name: Set(val.name),
             description: Set(val.description),
             is_default: Set(false),

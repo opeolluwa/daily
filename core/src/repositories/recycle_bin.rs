@@ -7,7 +7,6 @@ use sea_orm::{
     ActiveModelBehavior, ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection,
     EntityTrait, IntoActiveModel, QueryFilter, QueryOrder,
 };
-use wasm_bindgen::prelude::*;
 
 use crate::entities::sea_orm_active_enums::ItemType;
 use crate::types::EntitySyncResult;
@@ -15,10 +14,9 @@ use crate::{
     adapters::{meta::RequestMeta, recycle_bin::CreateRecycleBinEntry},
     entities::{bookmark, notes, paste_bins, recycle_bin, reminder, snippets, task},
     error::KernelError,
-    utils::{extract_req_meta, js_err, mock_connection, to_js},
+    utils::extract_req_meta,
 };
 
-#[wasm_bindgen]
 #[derive(Debug, Clone)]
 pub struct RecycleBinRepository {
     conn: Arc<DatabaseConnection>,
@@ -365,73 +363,5 @@ impl RecycleBinRepository {
             .await
             .map_err(|err| KernelError::DbOperationError(err.to_string()))?;
         Ok(())
-    }
-}
-
-#[wasm_bindgen]
-impl RecycleBinRepository {
-    #[wasm_bindgen(constructor)]
-    pub fn new_wasm() -> Self {
-        Self::new(mock_connection())
-    }
-
-    #[wasm_bindgen(js_name = "store")]
-    pub async fn store_js(&self, payload: JsValue, meta: JsValue) -> Result<JsValue, JsValue> {
-        let payload: CreateRecycleBinEntry =
-            serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model = <Self as RecycleBinRepositoryExt>::store(self, &payload, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "find_all")]
-    pub async fn find_all_js(&self, meta: JsValue) -> Result<JsValue, JsValue> {
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let models = <Self as RecycleBinRepositoryExt>::find_all(self, &meta).await?;
-        to_js(&models)
-    }
-
-    #[wasm_bindgen(js_name = "find_by_id")]
-    pub async fn find_by_id_js(&self, identifier: &str, meta: JsValue) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model = <Self as RecycleBinRepositoryExt>::find_by_id(self, &id, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "find_by_item_type")]
-    pub async fn find_by_item_type_js(
-        &self,
-        item_type: JsValue,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let item_type: ItemType = serde_wasm_bindgen::from_value(item_type).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let models =
-            <Self as RecycleBinRepositoryExt>::find_by_item_type(self, &item_type, &meta).await?;
-        to_js(&models)
-    }
-
-    #[wasm_bindgen(js_name = "purge")]
-    pub async fn purge_js(&self, identifier: &str, meta: JsValue) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        <Self as RecycleBinRepositoryExt>::purge(self, &id, &meta).await?;
-        Ok(JsValue::UNDEFINED)
-    }
-
-    #[wasm_bindgen(js_name = "purge_all")]
-    pub async fn purge_all_js(&self, meta: JsValue) -> Result<JsValue, JsValue> {
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        <Self as RecycleBinRepositoryExt>::purge_all(self, &meta).await?;
-        Ok(JsValue::UNDEFINED)
-    }
-
-    #[wasm_bindgen(js_name = "restore")]
-    pub async fn restore_js(&self, identifier: &str, meta: JsValue) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        <Self as RecycleBinRepositoryExt>::restore(self, &id, &meta).await?;
-        Ok(JsValue::UNDEFINED)
     }
 }

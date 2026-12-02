@@ -3,6 +3,7 @@ mod m20261114_000000_sync_log;
 mod m20261116_000000_switch_identifiers_to_ulid;
 mod m20261118_000000_create_access_tokens;
 mod m20261118_100000_create_minified_links;
+mod m20261202_000000_make_pk_fk_varchar_36;
 
 pub use sea_orm_migration::prelude::*;
 
@@ -21,6 +22,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261116_000000_switch_identifiers_to_ulid::Migration),
             Box::new(m20261118_000000_create_access_tokens::Migration),
             Box::new(m20261118_100000_create_minified_links::Migration),
+            Box::new(m20261202_000000_make_pk_fk_varchar_36::Migration),
         ]
     }
 }

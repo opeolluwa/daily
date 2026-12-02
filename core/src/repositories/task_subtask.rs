@@ -7,16 +7,14 @@ use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait, IntoActiveModel,
     QueryFilter, QueryOrder,
 };
-use wasm_bindgen::prelude::*;
 
 use crate::adapters::meta::RequestMeta;
 use crate::adapters::task_subtask::{CreateSubtask, SubtaskInput, TaskWithSubtasks, UpdateSubtask};
 use crate::entities::sea_orm_active_enums::TaskStatus;
 use crate::entities::{task, task_subtask};
 use crate::error::KernelError;
-use crate::utils::{extract_req_meta, js_err, mock_connection, to_js};
+use crate::utils::extract_req_meta;
 
-#[wasm_bindgen]
 #[derive(Debug, Clone)]
 pub struct TaskSubtaskRepository {
     conn: Arc<DatabaseConnection>,
@@ -359,93 +357,5 @@ impl TaskSubtaskRepositoryExt for TaskSubtaskRepository {
         self.sync_parent_completion(task_identifier, &meta.workspace_identifier)
             .await?;
         Ok(models)
-    }
-}
-
-#[wasm_bindgen]
-impl TaskSubtaskRepository {
-    #[wasm_bindgen(constructor)]
-    pub fn new_wasm() -> Self {
-        Self::new(mock_connection())
-    }
-
-    #[wasm_bindgen(js_name = "find_by_task")]
-    pub async fn find_by_task_js(
-        &self,
-        task_identifier: &str,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let models = <Self as TaskSubtaskRepositoryExt>::find_by_task(
-            self,
-            task_identifier,
-            &meta,
-        )
-        .await?;
-        to_js(&models)
-    }
-
-    #[wasm_bindgen(js_name = "find_all_with_subtasks")]
-    pub async fn find_all_with_subtasks_js(&self, meta: JsValue) -> Result<JsValue, JsValue> {
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let models =
-            <Self as TaskSubtaskRepositoryExt>::find_all_with_subtasks(self, &meta).await?;
-        to_js(&models)
-    }
-
-    #[wasm_bindgen(js_name = "create")]
-    pub async fn create_js(
-        &self,
-        task_identifier: &str,
-        payload: JsValue,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let payload: CreateSubtask = serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model =
-            <Self as TaskSubtaskRepositoryExt>::create(self, task_identifier, &payload, &meta)
-                .await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "update")]
-    pub async fn update_js(
-        &self,
-        identifier: &str,
-        payload: JsValue,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let payload: UpdateSubtask = serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model = <Self as TaskSubtaskRepositoryExt>::update(self, identifier, &payload, &meta)
-            .await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "delete")]
-    pub async fn delete_js(&self, identifier: &str, meta: JsValue) -> Result<JsValue, JsValue> {
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        <Self as TaskSubtaskRepositoryExt>::delete(self, identifier, &meta).await?;
-        Ok(JsValue::UNDEFINED)
-    }
-
-    #[wasm_bindgen(js_name = "save_all")]
-    pub async fn save_all_js(
-        &self,
-        task_identifier: &str,
-        subtasks: JsValue,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let subtasks: Vec<SubtaskInput> =
-            serde_wasm_bindgen::from_value(subtasks).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let models = <Self as TaskSubtaskRepositoryExt>::save_all(
-            self,
-            task_identifier,
-            &subtasks,
-            &meta,
-        )
-        .await?;
-        to_js(&models)
     }
 }

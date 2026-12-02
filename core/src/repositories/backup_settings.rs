@@ -5,17 +5,14 @@ use chrono::Utc;
 use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, DatabaseConnection, EntityTrait, IntoActiveModel,
 };
-use wasm_bindgen::prelude::*;
+use ulid::Ulid;
 
 use crate::{
     adapters::backup_settings::UpdateBackupSettings,
     entities::{backup_settings, sea_orm_active_enums::BackupMode},
-    error::KernelError,
-    id::new_id,
-    utils::{js_err, mock_connection, to_js},
+    error::KernelError
 };
 
-#[wasm_bindgen]
 #[derive(Debug, Clone)]
 pub struct BackupSettingsRepository {
     conn: Arc<DatabaseConnection>,
@@ -52,7 +49,7 @@ impl BackupSettingsRepositoryExt for BackupSettingsRepository {
 
         let now = Utc::now().fixed_offset();
         let active_model = backup_settings::ActiveModel {
-            identifier: Set(new_id()),
+            identifier: Set(Ulid::generate().to_string()),
             user_identifier: Set(None),
             server_url: Set(String::new()),
             last_sync: Set(None),
@@ -94,34 +91,5 @@ impl BackupSettingsRepositoryExt for BackupSettingsRepository {
             .update(self.conn.as_ref())
             .await
             .map_err(|err| KernelError::DbOperationError(err.to_string()))
-    }
-}
-
-#[wasm_bindgen]
-impl BackupSettingsRepository {
-    #[wasm_bindgen(constructor)]
-    pub fn new_wasm() -> Self {
-        Self::new(mock_connection())
-    }
-
-    #[wasm_bindgen(js_name = "get_or_create")]
-    pub async fn get_or_create_js(&self) -> Result<JsValue, JsValue> {
-        let model =
-            <Self as BackupSettingsRepositoryExt>::get_or_create(self).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "update")]
-    pub async fn update_js(
-        &self,
-        identifier: &str,
-        payload: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let payload: UpdateBackupSettings =
-            serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let model =
-            <Self as BackupSettingsRepositoryExt>::update(self, identifier, &payload)
-                .await?;
-        to_js(&model)
     }
 }

@@ -6,18 +6,15 @@ use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait,
     IntoActiveModel, QueryFilter,
 };
-use wasm_bindgen::prelude::*;
+use ulid::Ulid;
 
 use crate::types::EntitySyncResult;
 use crate::{
     adapters::user_profile::UpdateUserProfile,
     entities::user_profile,
     error::KernelError,
-    id::new_id,
-    utils::{js_err, mock_connection, to_js},
 };
 
-#[wasm_bindgen]
 #[derive(Debug, Clone)]
 pub struct UserProfileRepository {
     conn: Arc<DatabaseConnection>,
@@ -59,7 +56,7 @@ impl UserProfileRepositoryExt for UserProfileRepository {
 
         let now = Utc::now().fixed_offset();
         let active_model = user_profile::ActiveModel {
-            identifier: Set(new_id()),
+            identifier: Set(Ulid::generate().to_string()),
             first_name: Set(String::new()),
             last_name: Set(String::new()),
             email: Set(String::new()),
@@ -157,34 +154,5 @@ impl UserProfileRepositoryExt for UserProfileRepository {
             sync_results.extend(chunk_results);
         }
         Ok(sync_results)
-    }
-}
-
-#[wasm_bindgen]
-impl UserProfileRepository {
-    #[wasm_bindgen(constructor)]
-    pub fn new_wasm() -> Self {
-        Self::new(mock_connection())
-    }
-
-    #[wasm_bindgen(js_name = "get_or_create")]
-    pub async fn get_or_create_js(&self) -> Result<JsValue, JsValue> {
-        let model =
-            <Self as UserProfileRepositoryExt>::get_or_create(self).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "update")]
-    pub async fn update_js(
-        &self,
-        identifier: &str,
-        payload: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let payload: UpdateUserProfile =
-            serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let model =
-            <Self as UserProfileRepositoryExt>::update(self, identifier, &payload)
-                .await?;
-        to_js(&model)
     }
 }

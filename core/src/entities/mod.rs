@@ -2,26 +2,30 @@
 
 pub mod prelude;
 
+pub mod access_tokens;
 pub mod backup_settings;
 pub mod bookmark;
 pub mod country;
 pub mod invitation;
+pub mod minified_links;
 pub mod note_categories;
 pub mod notes;
 pub mod notification_settings;
 pub mod notifications;
 pub mod one_time_password;
+pub mod orchard_migrations;
 pub mod paste_bins;
 pub mod recycle_bin;
 pub mod reminder;
 pub mod revoked_token;
 pub mod sea_orm_active_enums;
+pub mod security_questions;
 pub mod snippets;
+pub mod sync_log;
 pub mod sync_meta;
 pub mod sync_queue;
 pub mod sync_state;
 pub mod task;
-pub mod task_category;
 pub mod task_subtask;
 pub mod user_profile;
 pub mod users;
@@ -31,25 +35,29 @@ pub mod workspace_members;
 pub mod workspaces;
 
 seaography::register_entity_modules!([
+    access_tokens,
     backup_settings,
     bookmark,
     country,
     invitation,
+    minified_links,
     note_categories,
     notes,
     notification_settings,
     notifications,
     one_time_password,
+    orchard_migrations,
     paste_bins,
     recycle_bin,
     reminder,
     revoked_token,
+    security_questions,
     snippets,
+    sync_log,
     sync_meta,
     sync_queue,
     sync_state,
     task,
-    task_category,
     task_subtask,
     user_profile,
     users,
@@ -59,11 +67,11 @@ seaography::register_entity_modules!([
     workspaces,
 ]);
 seaography::register_active_enums!([
+    sea_orm_active_enums::BackupMode,
     sea_orm_active_enums::ItemType,
     sea_orm_active_enums::NotificationType,
     sea_orm_active_enums::Priority,
     sea_orm_active_enums::ReminderRecurrence,
     sea_orm_active_enums::Tag,
     sea_orm_active_enums::TaskStatus,
-    sea_orm_active_enums::BackupMode,
 ]);

@@ -6,17 +6,15 @@ use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait,
     IntoActiveModel, QueryFilter, QueryOrder,
 };
-use wasm_bindgen::prelude::*;
 
 use crate::entities::sea_orm_active_enums::NotificationType;
 use crate::{
     adapters::{meta::RequestMeta, notifications::CreateNotification},
     entities::notifications,
     error::KernelError,
-    utils::{extract_req_meta, js_err, mock_connection, to_js},
+    utils::extract_req_meta,
 };
 
-#[wasm_bindgen]
 #[derive(Debug, Clone)]
 pub struct NotificationRepository {
     conn: Arc<DatabaseConnection>,
@@ -169,72 +167,5 @@ impl NotificationRepositoryExt for NotificationRepository {
             .await
             .map_err(|err| KernelError::DbOperationError(err.to_string()))?;
         Ok(())
-    }
-}
-
-#[wasm_bindgen]
-impl NotificationRepository {
-    #[wasm_bindgen(constructor)]
-    pub fn new_wasm() -> Self {
-        Self::new(mock_connection())
-    }
-
-    #[wasm_bindgen(js_name = "create")]
-    pub async fn create_js(&self, payload: JsValue, meta: JsValue) -> Result<JsValue, JsValue> {
-        let payload: CreateNotification =
-            serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model = <Self as NotificationRepositoryExt>::create(self, &payload, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "find_by_id")]
-    pub async fn find_by_id_js(&self, identifier: &str, meta: JsValue) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model = <Self as NotificationRepositoryExt>::find_by_id(self, &id, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "find_all")]
-    pub async fn find_all_js(&self, meta: JsValue) -> Result<JsValue, JsValue> {
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let models = <Self as NotificationRepositoryExt>::find_all(self, &meta).await?;
-        to_js(&models)
-    }
-
-    #[wasm_bindgen(js_name = "find_by_type")]
-    pub async fn find_by_type_js(
-        &self,
-        notification_type: JsValue,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let notification_type: NotificationType =
-            serde_wasm_bindgen::from_value(notification_type).map_err(js_err)?;
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let models =
-            <Self as NotificationRepositoryExt>::find_by_type(self, &notification_type, &meta)
-                .await?;
-        to_js(&models)
-    }
-
-    #[wasm_bindgen(js_name = "mark_as_read")]
-    pub async fn mark_as_read_js(
-        &self,
-        identifier: &str,
-        meta: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        let model = <Self as NotificationRepositoryExt>::mark_as_read(self, &id, &meta).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "delete")]
-    pub async fn delete_js(&self, identifier: &str, meta: JsValue) -> Result<JsValue, JsValue> {
-        let id = identifier.to_string();
-        let meta: Option<RequestMeta> = serde_wasm_bindgen::from_value(meta).map_err(js_err)?;
-        <Self as NotificationRepositoryExt>::delete(self, &id, &meta).await?;
-        Ok(JsValue::UNDEFINED)
     }
 }

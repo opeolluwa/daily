@@ -18,14 +18,11 @@
     },
     "./bindings": {
       "types": "./bindings/index.ts"
-    },
-    "./pkg": "./pkg/kernel.js",
-    "./pkg/*": "./pkg/*"
+    }
   },
   "files": [
     "index.ts",
-    "bindings",
-    "pkg"
+    "bindings"
   ],
   "keywords": [],
   "license": "ISC"

@@ -66,6 +66,8 @@ impl TryFrom<SyncTodoInput> for entities::task::Model {
                         .map_err(|e| async_graphql::Error::new(format!("invalid deleted_at: {e}")))
                 })
                 .transpose()?,
+            category_identifier: None,
+           
         })
     }
 }

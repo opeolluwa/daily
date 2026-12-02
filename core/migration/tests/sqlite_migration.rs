@@ -102,7 +102,10 @@ async fn sqlite_ulid_migration_dedupes_and_converts_ids() {
     let url = format!("sqlite://{}?mode=rwc", path.display());
     let db = Database::connect(&url).await.unwrap();
 
-    let steps = (Migrator::migrations().len() - 1) as u32;
+    let steps = Migrator::migrations()
+        .iter()
+        .position(|migration| migration.name() == "m20261116_000000_switch_identifiers_to_ulid")
+        .expect("ULID migration must exist") as u32;
     Migrator::up(&db, Some(steps)).await.unwrap();
 
     db.execute_unprepared(

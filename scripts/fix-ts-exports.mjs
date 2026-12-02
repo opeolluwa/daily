@@ -5,8 +5,7 @@
  * 1. core/index.ts           — re-exports entity interfaces (under their short
  *                               table names), per-enum types and JsonValue.
  * 2. core/bindings/index.ts  — barrel re-exporting every binding type.
- * 3. core/package.json       — exports map for "./bindings", "./pkg" and
- *                               "./pkg/*", plus the "pkg" entry in "files".
+ * 3. core/package.json       — exports map for "./bindings".
  *
  * Type-to-file mapping is derived deterministically from the Rust sources so the
  * generated files stay correct regardless of when cargo rebuilds the bindings.
@@ -96,11 +95,6 @@ function discoverActionTypes(root) {
         if (entry.endsWith(".rs")) sources.push(join(adaptersDir, entry));
       }
     }
-  }
-  const extraModules = ["sync_engine.rs", "dreamfs.rs"];
-  for (const mod of extraModules) {
-    const path = join(root, "src", mod);
-    if (existsSync(path)) sources.push(path);
   }
 
   const types = new Map();
@@ -201,12 +195,10 @@ function updatePackageJson() {
     ".": { types: "./index.ts" },
     "./index": { types: "./index.ts" },
     "./bindings": { types: "./bindings/index.ts" },
-    "./pkg": "./pkg/kernel.js",
-    "./pkg/*": "./pkg/*",
   };
 
   const files = new Set(data.files ?? []);
-  for (const entry of ["index.ts", "bindings", "pkg"]) files.add(entry);
+  for (const entry of ["index.ts", "bindings"]) files.add(entry);
   data.files = [...files];
 
   writeFileSync(pkgPath, JSON.stringify(data, null, 2) + "\n", "utf8");

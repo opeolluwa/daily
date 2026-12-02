@@ -5,17 +5,14 @@ use chrono::Utc;
 use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, DatabaseConnection, EntityTrait, IntoActiveModel,
 };
-use wasm_bindgen::prelude::*;
+use ulid::Ulid;
 
 use crate::{
     adapters::notification_settings::UpdateNotificationSettings,
     entities::notification_settings,
     error::KernelError,
-    id::new_id,
-    utils::{js_err, mock_connection, to_js},
 };
 
-#[wasm_bindgen]
 #[derive(Debug, Clone)]
 pub struct NotificationSettingsRepository {
     conn: Arc<DatabaseConnection>,
@@ -50,9 +47,10 @@ impl NotificationSettingsRepositoryExt for NotificationSettingsRepository {
             return Ok(model);
         }
 
+
         let now = Utc::now().fixed_offset();
         let active_model = notification_settings::ActiveModel {
-            identifier: Set(new_id()),
+            identifier: Set(Ulid::generate().to_string()),
             tasks_due: Set(true),
             reminders: Set(true),
             sync_complete: Set(false),
@@ -77,9 +75,7 @@ impl NotificationSettingsRepositoryExt for NotificationSettingsRepository {
             .one(self.conn.as_ref())
             .await
             .map_err(|err| KernelError::DbOperationError(err.to_string()))?
-            .ok_or_else(|| {
-                KernelError::NotificationSettingsNotFound(identifier.to_string())
-            })?;
+            .ok_or_else(|| KernelError::NotificationSettingsNotFound(identifier.to_string()))?;
 
         let mut active_model = model.into_active_model();
 
@@ -101,34 +97,5 @@ impl NotificationSettingsRepositoryExt for NotificationSettingsRepository {
             .update(self.conn.as_ref())
             .await
             .map_err(|err| KernelError::DbOperationError(err.to_string()))
-    }
-}
-
-#[wasm_bindgen]
-impl NotificationSettingsRepository {
-    #[wasm_bindgen(constructor)]
-    pub fn new_wasm() -> Self {
-        Self::new(mock_connection())
-    }
-
-    #[wasm_bindgen(js_name = "get_or_create")]
-    pub async fn get_or_create_js(&self) -> Result<JsValue, JsValue> {
-        let model =
-            <Self as NotificationSettingsRepositoryExt>::get_or_create(self).await?;
-        to_js(&model)
-    }
-
-    #[wasm_bindgen(js_name = "update")]
-    pub async fn update_js(
-        &self,
-        identifier: &str,
-        payload: JsValue,
-    ) -> Result<JsValue, JsValue> {
-        let payload: UpdateNotificationSettings =
-            serde_wasm_bindgen::from_value(payload).map_err(js_err)?;
-        let model =
-            <Self as NotificationSettingsRepositoryExt>::update(self, identifier, &payload)
-                .await?;
-        to_js(&model)
     }
 }

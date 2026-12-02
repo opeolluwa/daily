@@ -1,24 +1,33 @@
 erDiagram
+    access_tokens {
+        varchar identifier PK
+        varchar user_identifier FK
+        text token
+        varchar resource_identifier
+        text resource_type
+        timestamptz created_at
+        timestamptz updated_at
+    }
     bookmark {
-        uuid identifier PK
+        varchar identifier PK
         varchar title
         varchar url
         enum tag
         timestamptz created_at
         timestamptz updated_at
-        uuid workspace_identifier FK
+        varchar workspace_identifier FK
         timestamptz deleted_at
     }
     country {
-        char identifier PK
+        varchar identifier PK
         varchar currency_code
         varchar currency
         varchar country
         text flag
     }
     invitation {
-        uuid identifier PK
-        uuid workspace_identifier FK
+        varchar identifier PK
+        varchar workspace_identifier FK
         varchar email
         varchar first_name
         varchar last_name
@@ -27,35 +36,53 @@ erDiagram
         timestamptz expires_at
         timestamptz created_at
     }
+    minified_links {
+        varchar identifier PK
+        text original_url
+        text minified_url UK
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz valid_until
+    }
     note_categories {
-        uuid identifier PK
+        varchar identifier PK
         varchar label
         text description
     }
     notes {
-        uuid identifier PK
+        varchar identifier PK
         varchar title
         text content
         json categories
         timestamptz created_at
         timestamptz updated_at
-        uuid workspace_identifier FK
+        varchar workspace_identifier FK
         timestamptz deleted_at
     }
+    notification_settings {
+        varchar identifier PK
+        bool tasks_due
+        bool reminders
+        bool sync_complete
+        bool app_updates
+        varchar user_identifier
+        timestamptz created_at
+        timestamptz updated_at
+    }
     notifications {
-        uuid identifier PK
+        varchar identifier PK
         varchar title
         varchar body
         enum notification_type
         timestamptz created_at
         timestamptz updated_at
         bool is_read
-        uuid workspace_identifier FK
+        varchar workspace_identifier FK
     }
     one_time_password {
-        uuid identifier PK
-        uuid user_identifier FK
-        char code
+        varchar identifier PK
+        varchar user_identifier FK
+        varchar code
         timestamptz created_at
         timestamptz updated_at
     }
@@ -64,25 +91,25 @@ erDiagram
         bigint applied_at
     }
     paste_bins {
-        uuid identifier PK
+        varchar identifier PK
         varchar title
         text content
         bool is_pinned
         timestamptz created_at
         timestamptz updated_at
-        uuid workspace_identifier FK
+        varchar workspace_identifier FK
         timestamptz deleted_at
     }
     recycle_bin {
-        uuid identifier PK
-        uuid item_id
+        varchar identifier PK
+        varchar item_id
         enum item_type
         text payload
         timestamptz deleted_at
-        uuid workspace_identifier FK
+        varchar workspace_identifier FK
     }
     reminder {
-        uuid identifier PK
+        varchar identifier PK
         varchar title
         text description
         bool recurring
@@ -91,20 +118,20 @@ erDiagram
         timestamptz remind_at
         timestamptz created_at
         timestamptz updated_at
-        uuid workspace_identifier FK
+        varchar workspace_identifier FK
         enum recurrence_type
         date end_date
         timestamptz deleted_at
     }
     revoked_token {
-        uuid identifier PK
-        uuid jti UK
-        uuid user_identifier FK
+        varchar identifier PK
+        varchar jti UK
+        varchar user_identifier FK
         timestamptz expires_at
         timestamptz revoked_at
     }
     snippets {
-        uuid identifier PK
+        varchar identifier PK
         varchar title
         varchar language
         text code
@@ -112,14 +139,14 @@ erDiagram
         bool is_pinned
         timestamptz created_at
         timestamptz updated_at
-        uuid workspace_identifier FK
+        varchar workspace_identifier FK
         timestamptz deleted_at
     }
     sync_log {
         bigint seq PK
-        uuid workspace_identifier
+        varchar workspace_identifier
         text table_name
-        uuid record_identifier
+        varchar record_identifier
         text operation
         json payload
         timestamptz created_at
@@ -129,24 +156,24 @@ erDiagram
         text value
     }
     sync_queue {
-        uuid identifier PK
+        varchar identifier PK
         varchar table_name
         varchar record_identifier
         varchar operation
-        uuid workspace_identifier
+        varchar workspace_identifier
         timestamptz created_at
         int attempts
         text last_error
         varchar device_id
     }
     sync_state {
-        uuid workspace_identifier PK
+        varchar workspace_identifier PK
         bigint last_cursor
         timestamptz last_synced_at
         text last_error
     }
     task {
-        uuid identifier PK
+        varchar identifier PK
         varchar title
         text description
         date due_date
@@ -155,12 +182,12 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         time due_time
-        uuid workspace_identifier FK
+        varchar workspace_identifier FK
         enum status
         timestamptz deleted_at
     }
     user_preferences {
-        uuid identifier PK
+        varchar identifier PK
         varchar master_first_name
         varchar master_last_name
         varchar master_email
@@ -168,7 +195,7 @@ erDiagram
         timestamptz updated_at
     }
     users {
-        uuid identifier PK
+        varchar identifier PK
         varchar first_name
         varchar password
         varchar last_name
@@ -180,8 +207,8 @@ erDiagram
         datetime updated_at
     }
     whiteboard_files {
-        uuid identifier PK
-        uuid whiteboard_identifier FK
+        varchar identifier PK
+        varchar whiteboard_identifier FK
         varchar mime_type
         text data
         timestamptz created_at
@@ -189,30 +216,30 @@ erDiagram
         text remote_url
     }
     whiteboards {
-        uuid identifier PK
+        varchar identifier PK
         varchar title
         json payload
         timestamptz created_at
         timestamptz updated_at
-        uuid workspace_identifier FK
+        varchar workspace_identifier FK
         timestamptz deleted_at
     }
     workspace_members {
-        uuid identifier PK
+        varchar identifier PK
         varchar member_email UK
         varchar role
-        uuid user_identifier
+        varchar user_identifier
         timestamptz created_at
         timestamptz updated_at
-        uuid workspace_identifier FK,UK
+        varchar workspace_identifier FK,UK
     }
     workspace_profiles {
-        uuid identifier PK
+        varchar identifier PK
         varchar first_name
         varchar last_name
         timestamptz created_at
         timestamptz updated_at
-        uuid workspace_identifier FK
+        varchar workspace_identifier FK
         varchar profile_picture
         timestamptz deleted_at
     }
@@ -221,14 +248,15 @@ erDiagram
         varchar description
         timestamptz created_at
         timestamptz updated_at
-        uuid identifier PK
+        varchar identifier PK
         bool is_default
         bool is_hidden
         bool is_secured
         text password_hash
-        uuid user_identifier FK
+        varchar user_identifier FK
         timestamptz deleted_at
     }
+    access_tokens }o--|| users : "user_identifier"
     bookmark }o--|| workspaces : "workspace_identifier"
     invitation }o--|| workspaces : "workspace_identifier"
     notes }o--|| workspaces : "workspace_identifier"

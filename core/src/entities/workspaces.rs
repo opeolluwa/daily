@@ -43,6 +43,8 @@ pub enum Relation {
     Snippets,
     #[sea_orm(has_many = "super::task::Entity")]
     Task,
+    #[sea_orm(has_many = "super::task_subtask::Entity")]
+    TaskSubtask,
     #[sea_orm(
         belongs_to = "super::users::Entity",
         from = "Column::UserIdentifier",
@@ -111,6 +113,12 @@ impl Related<super::task::Entity> for Entity {
     }
 }
 
+impl Related<super::task_subtask::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::TaskSubtask.def()
+    }
+}
+
 impl Related<super::users::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Users.def()
@@ -151,6 +159,8 @@ pub enum RelatedEntity {
     Snippets,
     #[sea_orm(entity = "super::task::Entity")]
     Task,
+    #[sea_orm(entity = "super::task_subtask::Entity")]
+    TaskSubtask,
     #[sea_orm(entity = "super::users::Entity")]
     Users,
     #[sea_orm(entity = "super::whiteboards::Entity")]

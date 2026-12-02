@@ -4,9 +4,8 @@ set dotenv-path := ".env"
 set export
 
 DOCKER_CMD := "docker compose -f docker-compose.yaml"
-POSTGRES_URL := "postgres://almond:almond@localhost:5433/almond"
-MYSQL_URL := "mysql://almond:almond@localhost:3307/almond"
-SQLITE_URL := "sqlite://./almonds-dev.db?mode=rwc"
+POSTGRES_URL := "postgres://orchard:orchard@localhost:6543/orchard"
+SQLITE_URL := "sqlite://almonds-dev.db?mode=rwc"
 DATABASE_URL := "postgres://orchard:orchard@localhost:6543/orchard"
 
 alias w := watch
@@ -14,6 +13,14 @@ alias b := build
 alias cfg := configure
 alias test-tauri := test-console-tauri
 
+install-dependencies:
+    cargo install cargo-watch
+    cargo install cargo-sort
+    cargo install cargo-group-imports
+    cargo install sea-orm-cli@^2.0.0-rc
+    cargo install seaography-cli@^2.0.0-rc
+
+    
 configure:
     just install-dependencies
     just install-frontend-dependencies
@@ -73,35 +80,14 @@ sync:
 watch-core:
     cargo watch -qcx check
 
-# Start postgres and mysql containers (docker/docker-compose.yml)
-[working-directory('core')]
-db-up:
-    docker compose -f docker/docker-compose.yml up -d
 
 [working-directory('core')]
 @migrate-add target:
     @sea-orm-cli migrate generate "{{ target }}"
 
 [working-directory('core')]
-@migrate-init:
-    @sea-orm-cli migrate init
-
-# Run pending migrations against postgres (docker)
-[working-directory('core')]
-@migrate-up-postgres:
+@db-pull:
     sea-orm-cli migrate up --database-url {{ POSTGRES_URL }}
-
-[working-directory('server')]
-@migrate-up-server:
-    sea-orm-cli migrate up --database-url {{ DATABASE_URL }}
-
-[working-directory('core')]
-@migrate-up:
-    just migrate-up-postgres
-
-# Pull schema and generate entities for PostgreSQL using docker defaults (feature: postgres)
-[working-directory('core')]
-@db-pull-postgres:
     sea-orm-cli generate entity \
     	--database-url {{ POSTGRES_URL }} \
     	--with-serde both \
@@ -113,26 +99,30 @@ db-up:
     	--er-diagram \
     	-o src/entities \
     	--seaography
+    cargo test
     node ../scripts/fix-ts-exports.mjs src/entities
 
-# Generate entities for all backends.
-# Starts docker, runs migrations, then generates entities.
-# just db-pull
+
+# Pull schema and generate entities for SQLite into core/src/entities/sqlite (feature: sqlite)
 [working-directory('core')]
-db-pull:
-    just db-up
-    @echo "Waiting for PostgreSQL to be ready..."
-    just migrate-up
-    just db-pull-postgres
+@db-pull-client:
+    sea-orm-cli migrate up --database-url {{ SQLITE_URL }}
+    sea-orm-cli generate entity \
+    	--database-url {{ SQLITE_URL }} \
+    	--with-serde both \
+    	--model-extra-attributes 'serde(rename_all="camelCase")' \
+    	--model-extra-attributes 'kernel_macros::ts_rs_export_sea_orm_entity_name' \
+    	--er-diagram \
+    	-o src/entities/sqlite
+
+# Backwards-compatible alias for the Postgres pull.
+[working-directory('core')]
+@db-pull-postgres:
     just db-pull-server
 
-[working-directory('core')]
-test-core:
-    cargo test
-
-db-pull-server:
-    just migrate-up-server
-    just generate-server-entities
+# Dump a SQLite database to a plain SQL file (usage: just dump-db <db> [out]).
+dump-db db out="":
+    ./scripts/dump-sqlite.sh "{{ db }}" "{{ out }}"
 
 # --- Core ---
 
@@ -268,23 +258,10 @@ clean-server:
 
 # --- Dependencies ---
 
-install-dependencies:
-    cargo install cargo-watch
-    cargo install cargo-sort
-    cargo install cargo-group-imports
-    cargo install sea-orm-cli@^2.0.0-rc
-    cargo install seaography-cli@^2.0.0-rc
 
-# --- Release ---
 
-release-patch:
-    ./scripts/release.sh patch
 
-release-minor:
-    ./scripts/release.sh minor
 
-release-major:
-    ./scripts/release.sh major
 
 sort-env:
     node scripts/sort-env.mjs

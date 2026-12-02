@@ -7,9 +7,6 @@ use migration::{Migrator, MigratorTrait};
 
 use crate::error::KernelError;
 
-use wasm_bindgen::prelude::*;
-
-#[wasm_bindgen]
 pub struct DataEngine {
     database_connection: DatabaseConnection,
 }
