@@ -7,10 +7,10 @@ use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait,
     IntoActiveModel, QueryFilter, QueryOrder, QuerySelect,
 };
+use ulid::Ulid;
 
 use crate::entities::sea_orm_active_enums::{ItemType, Tag};
 use crate::types::EntitySyncResult;
-use crate::id::new_id;
 use crate::{
     adapters::{
         bookmarks::{CreateBookmark, UpdateBookmark},
@@ -442,7 +442,7 @@ impl DuplicateRecord for BookmarkRepository {
 
         let mut new_record = record.into_active_model();
 
-        let new_identifier = new_id();
+        let new_identifier = Ulid::generate().to_string();
         new_record.identifier = Set(new_identifier.clone());
         new_record.workspace_identifier = Set(Some(target_workspace_identifier.to_string()));
         new_record.created_at = Set(Utc::now().fixed_offset());

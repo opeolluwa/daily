@@ -5,12 +5,12 @@ use chrono::Utc;
 use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, DatabaseConnection, EntityTrait, IntoActiveModel,
 };
+use ulid::Ulid;
 
 use crate::{
     adapters::backup_settings::UpdateBackupSettings,
     entities::{backup_settings, sea_orm_active_enums::BackupMode},
-    error::KernelError,
-    id::new_id,
+    error::KernelError
 };
 
 #[derive(Debug, Clone)]
@@ -49,7 +49,7 @@ impl BackupSettingsRepositoryExt for BackupSettingsRepository {
 
         let now = Utc::now().fixed_offset();
         let active_model = backup_settings::ActiveModel {
-            identifier: Set(new_id()),
+            identifier: Set(Ulid::generate().to_string()),
             user_identifier: Set(None),
             server_url: Set(String::new()),
             last_sync: Set(None),

@@ -4,9 +4,10 @@ use std::sync::Arc;
 use chrono::Utc;
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbBackend, Statement, sea_query::Value};
 use serde::{Deserialize, Serialize};
+use ulid::Ulid;
 
 use crate::error::KernelError;
-use crate::id::new_id;
+
 
 const DEVICE_KEY: &str = "device_id";
 const SYNCABLE_TABLES: &[&str] = &[
@@ -459,7 +460,7 @@ impl SyncRepository {
             }
         }
 
-        let device_id = new_id();
+        let device_id = Ulid::generate().to_string();
         let sql = match self.backend() {
             DbBackend::Postgres => {
                 "INSERT INTO sync_meta (key, value) VALUES ($1, $2)
@@ -879,7 +880,7 @@ impl SyncRepository {
             self.backend(),
             sql,
             [
-                Value::String(Some(new_id())),
+                Value::String(Some(Ulid::generate().to_string())),
                 Value::String(Some(identifier.clone())),
                 Value::String(Some(item_type.to_string())),
                 Value::String(Some(payload.to_string())),

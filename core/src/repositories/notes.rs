@@ -7,10 +7,10 @@ use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait,
     IntoActiveModel, QueryFilter, QueryOrder, QuerySelect,
 };
+use ulid::Ulid;
 
 use crate::entities::sea_orm_active_enums::ItemType;
 use crate::types::EntitySyncResult;
-use crate::id::new_id;
 use crate::{
     adapters::{
         meta::RequestMeta,
@@ -400,17 +400,17 @@ impl DuplicateRecord for NotesRepository {
 
         let mut new_record = record.into_active_model();
 
-        let new_identifier = new_id();
-        new_record.identifier = Set(new_identifier.clone());
+
+        new_record.identifier = Set(Ulid::generate().to_string());
         new_record.workspace_identifier = Set(Some(target_workspace_identifier.to_string()));
         new_record.created_at = Set(Utc::now().fixed_offset());
         new_record.updated_at = Set(Utc::now().fixed_offset());
 
-        new_record
+        let record =new_record
             .insert(self.conn.as_ref())
             .await
             .map_err(|err| KernelError::DbOperationError(err.to_string()))?;
 
-        Ok(new_identifier)
+        Ok(record.identifier)
     }
 }

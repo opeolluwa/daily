@@ -11,7 +11,6 @@ use crate::{
     adapters::notification_settings::UpdateNotificationSettings,
     entities::notification_settings,
     error::KernelError,
-    id::new_id,
 };
 
 #[derive(Debug, Clone)]

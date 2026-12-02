@@ -6,13 +6,13 @@ use sea_orm::{
     ActiveModelTrait, ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait,
     IntoActiveModel, QueryFilter,
 };
+use ulid::Ulid;
 
 use crate::types::EntitySyncResult;
 use crate::{
     adapters::user_profile::UpdateUserProfile,
     entities::user_profile,
     error::KernelError,
-    id::new_id,
 };
 
 #[derive(Debug, Clone)]
@@ -56,7 +56,7 @@ impl UserProfileRepositoryExt for UserProfileRepository {
 
         let now = Utc::now().fixed_offset();
         let active_model = user_profile::ActiveModel {
-            identifier: Set(new_id()),
+            identifier: Set(Ulid::generate().to_string()),
             first_name: Set(String::new()),
             last_name: Set(String::new()),
             email: Set(String::new()),
