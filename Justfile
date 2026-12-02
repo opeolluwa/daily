@@ -120,9 +120,9 @@ watch-core:
 @db-pull-postgres:
     just db-pull-server
 
-# Dump a SQLite database to a gzipped SQL file (usage: just dump-db <path>).
-dump-db db:
-    ./scripts/dump-sqlite.sh {{ db }}
+# Dump a SQLite database to a plain SQL file (usage: just dump-db <db> [out]).
+dump-db db out="":
+    ./scripts/dump-sqlite.sh "{{ db }}" "{{ out }}"
 
 # --- Core ---
 

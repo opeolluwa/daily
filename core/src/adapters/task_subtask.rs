@@ -1,9 +1,9 @@
 use chrono::Utc;
 use sea_orm::ActiveValue::Set;
 use serde::{Deserialize, Serialize};
+use ulid::Ulid;
 
 use crate::entities::{self, task, task_subtask};
-use crate::id::new_id;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
@@ -16,7 +16,7 @@ pub struct CreateSubtask {
 impl Into<entities::task_subtask::ActiveModel> for CreateSubtask {
     fn into(self) -> entities::task_subtask::ActiveModel {
         entities::task_subtask::ActiveModel {
-            identifier: Set(new_id()),
+            identifier: Set(Ulid::generate().to_string()),
             task_identifier: Set(String::new()),
             title: Set(self.title),
             done: Set(false),

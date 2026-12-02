@@ -2,9 +2,9 @@ use chrono::Local;
 use sea_orm::ActiveValue::Set;
 use sea_orm::prelude::DateTimeWithTimeZone;
 use serde::{Deserialize, Serialize};
+use ulid::Ulid;
 
 use crate::entities::{self, reminder::ActiveModel};
-use crate::id::new_id;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
@@ -22,7 +22,7 @@ pub struct CreateReminder {
 impl Into<entities::reminder::ActiveModel> for CreateReminder {
     fn into(self) -> entities::reminder::ActiveModel {
         ActiveModel {
-            identifier: Set(new_id()),
+            identifier: Set(Ulid::generate().to_string()),
             title: Set(self.title),
             description: Set(self.description),
             recurring: Set(self.recurring),

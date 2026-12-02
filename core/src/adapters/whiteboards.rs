@@ -1,9 +1,9 @@
 use chrono::Utc;
 use sea_orm::ActiveValue::Set;
 use serde::{Deserialize, Serialize};
+use ulid::Ulid;
 
 use crate::entities::{self, whiteboards::ActiveModel};
-use crate::id::new_id;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[ts(rename_all = "camelCase")]
@@ -17,7 +17,7 @@ pub struct CreateWhiteboard {
 impl Into<entities::whiteboards::ActiveModel> for CreateWhiteboard {
     fn into(self) -> entities::whiteboards::ActiveModel {
         ActiveModel {
-            identifier: Set(new_id()),
+            identifier: Set(Ulid::generate().to_string()),
             title: Set(self.title),
             payload: Set(self.payload),
             created_at: Set(Utc::now().fixed_offset()),

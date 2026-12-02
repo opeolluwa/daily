@@ -1,9 +1,9 @@
 use chrono::Utc;
 use sea_orm::ActiveValue::Set;
 use serde::{Deserialize, Serialize};
+use ulid::Ulid;
 
 use crate::entities::{self, user_profile::ActiveModel};
-use crate::id::new_id;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
@@ -18,7 +18,7 @@ pub struct CreateUserProfile {
 impl Into<entities::user_profile::ActiveModel> for CreateUserProfile {
     fn into(self) -> entities::user_profile::ActiveModel {
         ActiveModel {
-            identifier: Set(new_id()),
+            identifier: Set(Ulid::generate().to_string()),
             first_name: Set(self.first_name),
             last_name: Set(self.last_name),
             email: Set(self.email),

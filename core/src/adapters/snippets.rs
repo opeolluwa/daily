@@ -1,9 +1,9 @@
 use sea_orm::ActiveValue::Set;
 use sea_orm::prelude::DateTimeWithTimeZone;
 use serde::{Deserialize, Serialize};
+use ulid::Ulid;
 
 use crate::entities::{self, snippets::ActiveModel};
-use crate::id::new_id;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[deprecated(since = "0.1.0", note = "use CreateSnippet ")]
@@ -36,7 +36,7 @@ pub struct CreateSnippet {
 impl Into<entities::snippets::ActiveModel> for CreateSnippet {
     fn into(self) -> entities::snippets::ActiveModel {
         ActiveModel {
-            identifier: Set(new_id()),
+            identifier: Set(Ulid::generate().to_string()),
             title: Set(self.title),
             language: Set(self.language),
             code: Set(self.code),

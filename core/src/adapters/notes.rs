@@ -1,9 +1,9 @@
 use chrono::Utc;
 use sea_orm::ActiveValue::Set;
 use serde::{Deserialize, Serialize};
+use ulid::Ulid;
 
 use crate::entities::{self, notes::ActiveModel};
-use crate::id::new_id;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[ts(rename_all = "camelCase")]
@@ -19,7 +19,7 @@ impl Into<entities::notes::ActiveModel> for CreateNote {
     fn into(self) -> entities::notes::ActiveModel {
         let categories = serde_json::json!(self.categories.unwrap_or_default());
         ActiveModel {
-            identifier: Set(new_id()),
+            identifier: Set(Ulid::generate().to_string()),
             title: Set(self.title),
             content: Set(self.content),
             categories: Set(Some(categories)),

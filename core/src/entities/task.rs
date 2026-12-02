@@ -24,19 +24,10 @@ pub struct Model {
     pub workspace_identifier: Option<String>,
     pub status: TaskStatus,
     pub deleted_at: Option<DateTimeWithTimeZone>,
-    pub category_identifier: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
 pub enum Relation {
-    #[sea_orm(
-        belongs_to = "super::task_category::Entity",
-        from = "Column::CategoryIdentifier",
-        to = "super::task_category::Column::Identifier",
-        on_update = "NoAction",
-        on_delete = "SetNull"
-    )]
-    TaskCategory,
     #[sea_orm(has_many = "super::task_subtask::Entity")]
     TaskSubtask,
     #[sea_orm(
@@ -47,12 +38,6 @@ pub enum Relation {
         on_delete = "Cascade"
     )]
     Workspaces,
-}
-
-impl Related<super::task_category::Entity> for Entity {
-    fn to() -> RelationDef {
-        Relation::TaskCategory.def()
-    }
 }
 
 impl Related<super::task_subtask::Entity> for Entity {
@@ -71,8 +56,6 @@ impl ActiveModelBehavior for ActiveModel {}
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelatedEntity)]
 pub enum RelatedEntity {
-    #[sea_orm(entity = "super::task_category::Entity")]
-    TaskCategory,
     #[sea_orm(entity = "super::task_subtask::Entity")]
     TaskSubtask,
     #[sea_orm(entity = "super::workspaces::Entity")]

@@ -200,15 +200,6 @@ erDiagram
         varchar workspace_identifier FK
         enum status
         timestamptz deleted_at
-        varchar category_identifier FK
-    }
-    task_category {
-        varchar identifier PK
-        varchar name
-        varchar color
-        varchar workspace_identifier FK
-        timestamptz created_at
-        timestamptz updated_at
     }
     task_subtask {
         varchar identifier PK
@@ -293,9 +284,7 @@ erDiagram
     reminder }o--|| workspaces : "workspace_identifier"
     revoked_token }o--|| users : "user_identifier"
     snippets }o--|| workspaces : "workspace_identifier"
-    task }o--|| task_category : "category_identifier"
     task }o--|| workspaces : "workspace_identifier"
-    task_category }o--|| workspaces : "workspace_identifier"
     task_subtask }o--|| task : "task_identifier"
     task_subtask }o--|| workspaces : "workspace_identifier"
     whiteboard_files }o--|| whiteboards : "whiteboard_identifier"
